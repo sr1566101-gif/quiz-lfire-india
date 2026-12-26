@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -41,7 +40,6 @@
       position: relative;
     }
 
-    /* Snowfall canvas */
     #snow {
       position: fixed;
       inset: 0;
@@ -62,7 +60,6 @@
 
     .hidden { display: none !important; }
 
-    /* Glass panel */
     .glass {
       background: var(--glass);
       border: 1px solid var(--glass-border);
@@ -72,7 +69,6 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
 
-    /* Top Bar */
     .topbar {
       display: flex;
       align-items: center;
@@ -114,23 +110,10 @@
       border-radius: 6px;
     }
 
-    .player-name {
-      font-weight: 800;
-      font-size: 14px;
-      letter-spacing: 0.4px;
-    }
+    .player-name { font-weight: 800; font-size: 14px; letter-spacing: 0.4px; }
+    .player-title { font-size: 11px; color: var(--ice-blue); }
 
-    .player-title {
-      font-size: 11px;
-      color: var(--ice-blue);
-    }
-
-    .currencies {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .currencies { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .pill {
       display: inline-flex;
@@ -165,7 +148,6 @@
       margin-top: -3px;
     }
 
-    /* Buttons */
     button {
       cursor: pointer;
       border: none;
@@ -191,7 +173,7 @@
       background: linear-gradient(135deg, #0284c7, #06b6d4);
       border: 1px solid rgba(186, 230, 253, 0.6);
       border-radius: 10px;
-      padding: 9px 14px;
+      padding: 8px 13px;
     }
 
     .btn-ghost {
@@ -201,7 +183,6 @@
       padding: 8px 12px;
     }
 
-    /* LOBBY */
     .lobby-grid {
       display: grid;
       grid-template-columns: 190px 1fr 200px;
@@ -210,11 +191,7 @@
       align-items: stretch;
     }
 
-    .side-menu {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .side-menu { display: flex; flex-direction: column; gap: 8px; }
 
     .menu-btn {
       display: flex;
@@ -291,16 +268,9 @@
       font-size: 12px;
     }
 
-    .right-panel {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      justify-content: space-between;
-    }
+    .right-panel { display: flex; flex-direction: column; gap: 10px; justify-content: space-between; }
 
-    .squad-card {
-      padding: 10px;
-    }
+    .squad-card { padding: 10px; }
     .squad-card h4 {
       font-size: 11px;
       color: var(--ice-blue);
@@ -331,24 +301,10 @@
       border: 1px solid var(--ice-blue);
       background: linear-gradient(135deg, rgba(2, 132, 199, 0.3), rgba(15, 23, 42, 0.85));
     }
-    .mode-selector-box small {
-      display: block;
-      color: var(--muted);
-      font-size: 11px;
-    }
-    .mode-selector-box strong {
-      font-size: 14px;
-      color: #fff;
-      display: block;
-      margin-top: 2px;
-    }
+    .mode-selector-box small { display: block; color: var(--muted); font-size: 11px; }
+    .mode-selector-box strong { font-size: 14px; color: #fff; display: block; margin-top: 2px; }
 
-    .start-btn {
-      width: 100%;
-      padding: 15px;
-      font-size: 19px;
-      letter-spacing: 2px;
-    }
+    .start-btn { width: 100%; padding: 15px; font-size: 19px; letter-spacing: 2px; }
 
     .bottom-nav {
       display: flex;
@@ -358,7 +314,6 @@
       justify-content: center;
     }
 
-    /* MODE SELECTION */
     .screen-header {
       display: flex;
       align-items: center;
@@ -401,7 +356,6 @@
       border: 1px solid rgba(56, 189, 248, 0.4);
     }
 
-    /* QUIZ SCREEN */
     .quiz-hud {
       display: flex;
       justify-content: space-between;
@@ -412,29 +366,10 @@
       margin-bottom: 12px;
     }
 
-    .hp-wrap {
-      flex: 1;
-      min-width: 140px;
-    }
-    .hp-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      margin-bottom: 4px;
-      color: var(--muted);
-    }
-    .hp-bar {
-      height: 10px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
-      overflow: hidden;
-    }
-    .hp-fill {
-      height: 100%;
-      width: 100%;
-      background: linear-gradient(90deg, #ef4444, #facc15, #22c55e);
-      transition: width 0.25s ease;
-    }
+    .hp-wrap { flex: 1; min-width: 140px; }
+    .hp-label { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px; color: var(--muted); }
+    .hp-bar { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+    .hp-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #ef4444, #facc15, #22c55e); transition: width 0.25s ease; }
 
     .timer-box {
       padding: 6px 14px;
@@ -446,36 +381,14 @@
       min-width: 68px;
       text-align: center;
     }
-    .timer-box.low {
-      border-color: var(--danger);
-      color: var(--danger);
-      animation: pulse 0.6s infinite;
-    }
+    .timer-box.low { border-color: var(--danger); color: var(--danger); animation: pulse 0.6s infinite; }
     @keyframes pulse { 50% { transform: scale(1.06); } }
 
-    .question-box {
-      padding: 20px;
-      margin-bottom: 12px;
-    }
-    .q-meta {
-      font-size: 11px;
-      color: var(--gold);
-      font-weight: 700;
-      letter-spacing: 0.8px;
-      margin-bottom: 8px;
-    }
-    .q-text {
-      font-size: 18px;
-      font-weight: 700;
-      line-height: 1.5;
-    }
+    .question-box { padding: 20px; margin-bottom: 12px; }
+    .q-meta { font-size: 11px; color: var(--gold); font-weight: 700; letter-spacing: 0.8px; margin-bottom: 8px; }
+    .q-text { font-size: 18px; font-weight: 700; line-height: 1.5; }
 
-    .options-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
+    .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
 
     .opt-btn {
       padding: 14px;
@@ -488,20 +401,9 @@
       gap: 10px;
       align-items: center;
     }
-    .opt-btn:hover:not(:disabled) {
-      border-color: var(--gold);
-      background: rgba(14, 165, 233, 0.2);
-    }
-    .opt-btn.correct {
-      background: rgba(34, 197, 94, 0.25);
-      border-color: var(--success);
-      color: #dcfce7;
-    }
-    .opt-btn.wrong {
-      background: rgba(239, 68, 68, 0.25);
-      border-color: var(--danger);
-      color: #fee2e2;
-    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--gold); background: rgba(14, 165, 233, 0.2); }
+    .opt-btn.correct { background: rgba(34, 197, 94, 0.25); border-color: var(--success); color: #dcfce7; }
+    .opt-btn.wrong { background: rgba(239, 68, 68, 0.25); border-color: var(--danger); color: #fee2e2; }
     .opt-key {
       width: 26px;
       height: 26px;
@@ -514,12 +416,7 @@
       flex-shrink: 0;
     }
 
-    .lifelines {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
+    .lifelines { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
     .ll-btn {
       padding: 9px 14px;
       border-radius: 10px;
@@ -529,13 +426,7 @@
       color: var(--diamond);
     }
 
-    /* RESULT SCREEN */
-    .result-card {
-      padding: 28px 20px;
-      text-align: center;
-      max-width: 520px;
-      margin: 20px auto;
-    }
+    .result-card { padding: 28px 20px; text-align: center; max-width: 520px; margin: 20px auto; }
     .booyah-title {
       font-size: 38px;
       font-weight: 900;
@@ -544,22 +435,11 @@
       color: var(--gold);
       text-shadow: 0 0 22px rgba(250, 204, 21, 0.65);
     }
-    .result-stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin: 18px 0;
-    }
-    .stat-box {
-      padding: 12px 8px;
-      border-radius: 10px;
-      background: rgba(2, 12, 27, 0.7);
-      border: 1px solid rgba(125, 211, 252, 0.25);
-    }
+    .result-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0; }
+    .stat-box { padding: 12px 8px; border-radius: 10px; background: rgba(2, 12, 27, 0.7); border: 1px solid rgba(125, 211, 252, 0.25); }
     .stat-box strong { display: block; font-size: 20px; color: var(--ice-blue); }
     .stat-box span { font-size: 11px; color: var(--muted); }
 
-    /* MODAL */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -569,19 +449,8 @@
       z-index: 50;
       padding: 14px;
     }
-    .modal {
-      width: 100%;
-      max-width: 480px;
-      max-height: 85vh;
-      overflow-y: auto;
-      padding: 18px;
-    }
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
+    .modal { width: 100%; max-width: 480px; max-height: 85vh; overflow-y: auto; padding: 18px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .modal-item {
       display: flex;
       justify-content: space-between;
@@ -605,7 +474,6 @@
   <canvas id="snow"></canvas>
 
   <div class="app">
-    <!-- TOP BAR -->
     <header class="topbar glass">
       <div class="profile-chip">
         <div class="avatar" id="avatarIcon">
@@ -630,7 +498,6 @@
       </div>
     </header>
 
-    <!-- LOBBY SCREEN -->
     <section id="screen-lobby" class="lobby-grid">
       <aside class="side-menu">
         <button class="menu-btn gold-accent" onclick="openModal('store')">🛒 STORE</button>
@@ -666,9 +533,9 @@
       <button class="btn-ghost" onclick="openModal('vault')">🎒 VAULT</button>
       <button class="btn-ghost" onclick="openModal('stats')">📊 STATS</button>
       <button class="btn-ghost" onclick="showScreen('modes')">🗺️ MODES</button>
+      <button class="btn-ice" onclick="downloadGame()">⬇️ DOWNLOAD</button>
     </nav>
 
-    <!-- MODE SELECTION SCREEN -->
     <section id="screen-modes" class="hidden">
       <div class="screen-header">
         <h2>Official Modes</h2>
@@ -677,7 +544,6 @@
       <div class="modes-grid" id="modesGrid"></div>
     </section>
 
-    <!-- ACTIVE QUIZ SCREEN -->
     <section id="screen-quiz" class="hidden">
       <div class="quiz-hud glass">
         <div>
@@ -709,7 +575,6 @@
       </div>
     </section>
 
-    <!-- RESULT SCREEN -->
     <section id="screen-result" class="hidden">
       <div class="result-card glass">
         <div class="booyah-title" id="resultTitle">BOOYAH!</div>
@@ -729,7 +594,6 @@
     </section>
   </div>
 
-  <!-- MODAL -->
   <div id="modalBackdrop" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event)">
     <div class="modal glass">
       <div class="modal-head">
@@ -741,7 +605,6 @@
   </div>
 
   <script>
-    // ---------- SOUND (Web Audio API) ----------
     let audioCtx = null;
     function beep(freq = 520, duration = 0.08, type = 'sine') {
       if (!state.soundOn) return;
@@ -757,7 +620,6 @@
       osc.stop(audioCtx.currentTime + duration);
     }
 
-    // ---------- MODES & QUESTIONS ----------
     const MODES = [
       { id: 'br', name: 'BR-RANKED', sub: 'GK & India Arena', icon: '❄️', tag: 'POPULAR', rewardMult: 1.2 },
       { id: 'cs', name: 'CS-RANKED', sub: 'Science & Tech', icon: '⚡', tag: 'FAST', rewardMult: 1.3 },
@@ -806,7 +668,6 @@
     };
     QUESTIONS.tr = [...QUESTIONS.br.slice(0, 2), ...QUESTIONS.cs.slice(0, 2), QUESTIONS.lw[0]];
 
-    // ---------- STATE & STORAGE ----------
     const DEFAULT_STATE = {
       name: 'ROLEX_PLAYER',
       title: 'Winter Survivor',
@@ -827,9 +688,9 @@
     function loadState() {
       try {
         const saved = JSON.parse(localStorage.getItem('quiz_fire_india_v1'));
-        return saved ? { ...DEFAULT_STATE, ...saved, inv: { ...DEFAULT_STATE.inv, ...(saved.inv || {}) } } : structuredClone(DEFAULT_STATE);
+        return saved ? { ...DEFAULT_STATE, ...saved, inv: { ...DEFAULT_STATE.inv, ...(saved.inv || {}) } } : JSON.parse(JSON.stringify(DEFAULT_STATE));
       } catch {
-        return structuredClone(DEFAULT_STATE);
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
       }
     }
     function saveState() {
@@ -859,7 +720,6 @@
       document.getElementById('uiSelectedMode').textContent = `${mode.name} • ${mode.sub}`;
     }
 
-    // ---------- NAVIGATION ----------
     function showScreen(screen) {
       ['lobby', 'modes', 'quiz', 'result'].forEach(s => {
         document.getElementById(`screen-${s}`).classList.toggle('hidden', s !== screen);
@@ -887,17 +747,7 @@
       showScreen('lobby');
     }
 
-    // ---------- QUIZ ENGINE ----------
-    let quiz = {
-      list: [],
-      index: 0,
-      hp: 100,
-      correct: 0,
-      timer: 15,
-      interval: null,
-      locked: false,
-      mode: MODES[0]
-    };
+    let quiz = { list: [], index: 0, hp: 100, correct: 0, timer: 15, interval: null, locked: false, mode: MODES[0] };
 
     function startQuiz() {
       const mode = MODES.find(m => m.id === state.selectedMode) || MODES[0];
@@ -966,8 +816,7 @@
       clearInterval(quiz.interval);
 
       const item = quiz.list[quiz.index];
-      const buttons = document.querySelectorAll('.opt-btn');
-      buttons.forEach(b => b.disabled = true);
+      document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
 
       if (choice === item.a) {
         quiz.correct++;
@@ -1052,7 +901,6 @@
       showScreen('result');
     }
 
-    // ---------- MODALS ----------
     function openModal(type) {
       const title = document.getElementById('modalTitle');
       const body = document.getElementById('modalBody');
@@ -1159,6 +1007,22 @@
       beep(900, 0.15, 'triangle');
     }
 
+    function downloadGame() {
+      const htmlCode = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlCode], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'Quiz-Fire-India.html';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      beep(820, 0.1);
+    }
+
     function closeModal() {
       document.getElementById('modalBackdrop').classList.add('hidden');
     }
@@ -1171,7 +1035,6 @@
       saveState();
     };
 
-    // ---------- SNOWFALL ANIMATION ----------
     const canvas = document.getElementById('snow');
     const ctx = canvas.getContext('2d');
     let flakes = [];
