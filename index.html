@@ -1,1 +1,1208 @@
 
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Quiz Fire India — Winterlands Edition</title>
+  <style>
+    :root {
+      --bg-dark: #061326;
+      --ice-blue: #38bdf8;
+      --ice-glow: rgba(56, 189, 248, 0.45);
+      --gold: #facc15;
+      --gold-dark: #ca8a04;
+      --diamond: #22d3ee;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --glass: rgba(10, 28, 56, 0.72);
+      --glass-border: rgba(125, 211, 252, 0.35);
+      --text: #f0f9ff;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.25), transparent 40%),
+        radial-gradient(circle at 80% 10%, rgba(168, 85, 247, 0.2), transparent 35%),
+        linear-gradient(160deg, #040d1d 0%, #0b2447 50%, #081830 100%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Snowfall canvas */
+    #snow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 980px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 12px 18px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Glass panel */
+    .glass {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+    }
+
+    .profile-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      border: 2px solid var(--gold);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      position: relative;
+    }
+
+    .lvl-badge {
+      position: absolute;
+      bottom: -5px;
+      right: -5px;
+      background: #0f172a;
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 6px;
+    }
+
+    .player-name {
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.4px;
+    }
+
+    .player-title {
+      font-size: 11px;
+      color: var(--ice-blue);
+    }
+
+    .currencies {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(2, 12, 27, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .pill.gold { color: var(--gold); border-color: rgba(250, 204, 21, 0.45); }
+    .pill.diamond { color: var(--diamond); border-color: rgba(34, 211, 238, 0.45); }
+
+    .brand-logo {
+      font-weight: 900;
+      letter-spacing: 1px;
+      font-size: 16px;
+      font-style: italic;
+      color: #fff;
+      text-shadow: 0 0 12px var(--ice-blue);
+    }
+
+    .brand-logo span {
+      color: var(--gold);
+      font-size: 11px;
+      display: block;
+      text-align: right;
+      letter-spacing: 2px;
+      margin-top: -3px;
+    }
+
+    /* Buttons */
+    button {
+      cursor: pointer;
+      border: none;
+      outline: none;
+      font-weight: 700;
+      color: var(--text);
+      transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.15s ease;
+    }
+    button:active { transform: scale(0.96); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #facc15, #f59e0b);
+      color: #0b1220;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border-radius: 10px;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.45);
+    }
+
+    .btn-ice {
+      background: linear-gradient(135deg, #0284c7, #06b6d4);
+      border: 1px solid rgba(186, 230, 253, 0.6);
+      border-radius: 10px;
+      padding: 9px 14px;
+    }
+
+    .btn-ghost {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+
+    /* LOBBY */
+    .lobby-grid {
+      display: grid;
+      grid-template-columns: 190px 1fr 200px;
+      gap: 12px;
+      flex: 1;
+      align-items: stretch;
+    }
+
+    .side-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .menu-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(8, 22, 46, 0.78);
+      border-left: 4px solid var(--ice-blue);
+      border-top: 1px solid rgba(125, 211, 252, 0.2);
+      border-right: 1px solid rgba(125, 211, 252, 0.2);
+      border-bottom: 1px solid rgba(125, 211, 252, 0.2);
+      font-size: 13px;
+      letter-spacing: 0.6px;
+      text-align: left;
+    }
+    .menu-btn:hover { background: rgba(14, 165, 233, 0.2); }
+    .menu-btn.gold-accent { border-left-color: var(--gold); }
+
+    .hero-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      min-height: 310px;
+    }
+
+    .hero-stage::before {
+      content: "";
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.4), transparent 70%);
+      border-radius: 50%;
+      z-index: 0;
+    }
+
+    .character {
+      position: relative;
+      z-index: 1;
+      font-size: 96px;
+      filter: drop-shadow(0 12px 24px rgba(56, 189, 248, 0.6));
+      animation: float 3.2s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .rank-badge {
+      position: relative;
+      z-index: 1;
+      margin-top: 10px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(2, 12, 27, 0.75);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+    }
+
+    .hero-sub {
+      position: relative;
+      z-index: 1;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .right-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      justify-content: space-between;
+    }
+
+    .squad-card {
+      padding: 10px;
+    }
+    .squad-card h4 {
+      font-size: 11px;
+      color: var(--ice-blue);
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    .friend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .online-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    .mode-selector-box {
+      padding: 10px;
+      cursor: pointer;
+      border: 1px solid var(--ice-blue);
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.3), rgba(15, 23, 42, 0.85));
+    }
+    .mode-selector-box small {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .mode-selector-box strong {
+      font-size: 14px;
+      color: #fff;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .start-btn {
+      width: 100%;
+      padding: 15px;
+      font-size: 19px;
+      letter-spacing: 2px;
+    }
+
+    .bottom-nav {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* MODE SELECTION */
+    .screen-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+
+    .modes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .mode-card {
+      padding: 16px;
+      border-radius: 14px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(125, 211, 252, 0.3);
+      background: linear-gradient(145deg, rgba(14, 42, 82, 0.9), rgba(6, 18, 38, 0.92));
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .mode-card:hover { transform: translateY(-3px); border-color: var(--gold); }
+    .mode-card.selected { border: 2px solid var(--gold); box-shadow: 0 0 18px rgba(250, 204, 21, 0.35); }
+    .mode-card .mode-icon { font-size: 32px; margin-bottom: 8px; }
+    .mode-card h3 { font-size: 16px; margin-bottom: 4px; }
+    .mode-card p { font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .mode-tag {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--ice-blue);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
+    /* QUIZ SCREEN */
+    .quiz-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+    }
+
+    .hp-wrap {
+      flex: 1;
+      min-width: 140px;
+    }
+    .hp-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      margin-bottom: 4px;
+      color: var(--muted);
+    }
+    .hp-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+    .hp-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ef4444, #facc15, #22c55e);
+      transition: width 0.25s ease;
+    }
+
+    .timer-box {
+      padding: 6px 14px;
+      border-radius: 10px;
+      background: rgba(2, 12, 27, 0.85);
+      border: 1px solid var(--ice-blue);
+      font-weight: 900;
+      font-size: 16px;
+      min-width: 68px;
+      text-align: center;
+    }
+    .timer-box.low {
+      border-color: var(--danger);
+      color: var(--danger);
+      animation: pulse 0.6s infinite;
+    }
+    @keyframes pulse { 50% { transform: scale(1.06); } }
+
+    .question-box {
+      padding: 20px;
+      margin-bottom: 12px;
+    }
+    .q-meta {
+      font-size: 11px;
+      color: var(--gold);
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      margin-bottom: 8px;
+    }
+    .q-text {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .opt-btn {
+      padding: 14px;
+      border-radius: 10px;
+      text-align: left;
+      font-size: 14px;
+      background: rgba(10, 28, 56, 0.85);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--gold);
+      background: rgba(14, 165, 233, 0.2);
+    }
+    .opt-btn.correct {
+      background: rgba(34, 197, 94, 0.25);
+      border-color: var(--success);
+      color: #dcfce7;
+    }
+    .opt-btn.wrong {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: var(--danger);
+      color: #fee2e2;
+    }
+    .opt-key {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .lifelines {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .ll-btn {
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--diamond);
+      color: var(--diamond);
+    }
+
+    /* RESULT SCREEN */
+    .result-card {
+      padding: 28px 20px;
+      text-align: center;
+      max-width: 520px;
+      margin: 20px auto;
+    }
+    .booyah-title {
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      font-style: italic;
+      color: var(--gold);
+      text-shadow: 0 0 22px rgba(250, 204, 21, 0.65);
+    }
+    .result-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0;
+    }
+    .stat-box {
+      padding: 12px 8px;
+      border-radius: 10px;
+      background: rgba(2, 12, 27, 0.7);
+      border: 1px solid rgba(125, 211, 252, 0.25);
+    }
+    .stat-box strong { display: block; font-size: 20px; color: var(--ice-blue); }
+    .stat-box span { font-size: 11px; color: var(--muted); }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 8, 20, 0.78);
+      display: grid;
+      place-items: center;
+      z-index: 50;
+      padding: 14px;
+    }
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 18px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .modal-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      border-radius: 10px;
+      background: rgba(2, 12, 27, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      font-size: 13px;
+    }
+
+    @media (max-width: 760px) {
+      .lobby-grid { grid-template-columns: 1fr; }
+      .options-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow"></canvas>
+
+  <div class="app">
+    <!-- TOP BAR -->
+    <header class="topbar glass">
+      <div class="profile-chip">
+        <div class="avatar" id="avatarIcon">
+          🧑‍🚀
+          <span class="lvl-badge" id="uiLevel">LVL 1</span>
+        </div>
+        <div>
+          <div class="player-name" id="uiName">ROLEX_PLAYER</div>
+          <div class="player-title" id="uiTitle">Winter Survivor</div>
+        </div>
+      </div>
+
+      <div class="currencies">
+        <div class="pill gold">🪙 <span id="uiGold">500</span></div>
+        <div class="pill diamond">💎 <span id="uiDiamonds">25</span></div>
+        <button class="btn-ghost" id="soundToggle" title="Sound On/Off">🔊</button>
+      </div>
+
+      <div class="brand-logo">
+        QUIZ FIRE
+        <span>INDIA</span>
+      </div>
+    </header>
+
+    <!-- LOBBY SCREEN -->
+    <section id="screen-lobby" class="lobby-grid">
+      <aside class="side-menu">
+        <button class="menu-btn gold-accent" onclick="openModal('store')">🛒 STORE</button>
+        <button class="menu-btn" onclick="openModal('luck')">🎡 LUCK ROYALE</button>
+        <button class="menu-btn" onclick="openModal('missions')">📋 MISSIONS</button>
+        <button class="menu-btn" onclick="openModal('leaderboard')">🏆 LEADERBOARD</button>
+      </aside>
+
+      <main class="hero-stage glass">
+        <div class="character" id="heroChar">❄️</div>
+        <div class="rank-badge" id="uiRank">🥉 BRONZE I • 0 XP</div>
+        <div class="hero-sub">Winterlands Quiz Arena — Sahi jawab do aur BOOYAH jeeto!</div>
+      </main>
+
+      <aside class="right-panel">
+        <div class="squad-card glass">
+          <h4>Squad Online</h4>
+          <div class="friend-row"><span><i class="online-dot"></i>zQ-Lucky</span><span style="color:var(--gold)">LVL 54</span></div>
+          <div class="friend-row"><span><i class="online-dot"></i>Pusp_Pro</span><span style="color:var(--ice-blue)">In Quiz</span></div>
+          <div class="friend-row"><span><i class="online-dot"></i>NISHAN!!</span><span style="color:var(--muted)">Lobby</span></div>
+        </div>
+
+        <div class="mode-selector-box glass" onclick="showScreen('modes')">
+          <small>SELECTED MODE (Click to change)</small>
+          <strong id="uiSelectedMode">BR-RANKED • GK Arena</strong>
+        </div>
+
+        <button class="btn-primary start-btn" onclick="startQuiz()">START</button>
+      </aside>
+    </section>
+
+    <nav id="lobby-bottom-nav" class="bottom-nav">
+      <button class="btn-ghost" onclick="openModal('vault')">🎒 VAULT</button>
+      <button class="btn-ghost" onclick="openModal('stats')">📊 STATS</button>
+      <button class="btn-ghost" onclick="showScreen('modes')">🗺️ MODES</button>
+    </nav>
+
+    <!-- MODE SELECTION SCREEN -->
+    <section id="screen-modes" class="hidden">
+      <div class="screen-header">
+        <h2>Official Modes</h2>
+        <button class="btn-ghost" onclick="showScreen('lobby')">⬅ Back to Lobby</button>
+      </div>
+      <div class="modes-grid" id="modesGrid"></div>
+    </section>
+
+    <!-- ACTIVE QUIZ SCREEN -->
+    <section id="screen-quiz" class="hidden">
+      <div class="quiz-hud glass">
+        <div>
+          <div style="font-size:11px;color:var(--ice-blue)" id="quizModeLabel">BR-RANKED</div>
+          <strong id="quizProgress">Q 1 / 5</strong>
+        </div>
+
+        <div class="hp-wrap">
+          <div class="hp-label"><span>HP</span><span id="hpText">100/100</span></div>
+          <div class="hp-bar"><div class="hp-fill" id="hpFill"></div></div>
+        </div>
+
+        <div class="timer-box" id="timerBox">15s</div>
+
+        <button class="btn-ghost" onclick="quitQuiz()">Quit</button>
+      </div>
+
+      <div class="question-box glass">
+        <div class="q-meta" id="qMeta">QUESTION • +20 XP • +40 GOLD</div>
+        <div class="q-text" id="qText">Loading question...</div>
+      </div>
+
+      <div class="options-grid" id="optionsGrid"></div>
+
+      <div class="lifelines">
+        <button class="ll-btn" id="ll5050" onclick="use5050()">50:50 (<span id="inv5050">2</span>)</button>
+        <button class="ll-btn" id="llFreeze" onclick="useFreeze()">+10s Freeze (<span id="invFreeze">2</span>)</button>
+        <button class="ll-btn" id="llSkip" onclick="useSkip()">Skip (<span id="invSkip">1</span>)</button>
+      </div>
+    </section>
+
+    <!-- RESULT SCREEN -->
+    <section id="screen-result" class="hidden">
+      <div class="result-card glass">
+        <div class="booyah-title" id="resultTitle">BOOYAH!</div>
+        <p id="resultSub" style="color:var(--muted);margin-top:6px;">Shandaar performance!</p>
+
+        <div class="result-stats">
+          <div class="stat-box"><strong id="resCorrect">0/5</strong><span>Correct</span></div>
+          <div class="stat-box"><strong id="resGold">+0</strong><span>Gold Earned</span></div>
+          <div class="stat-box"><strong id="resXP">+0</strong><span>XP Earned</span></div>
+        </div>
+
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <button class="btn-primary" style="padding:12px 24px;" onclick="startQuiz()">PLAY AGAIN</button>
+          <button class="btn-ice" onclick="showScreen('lobby')">LOBBY</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event)">
+    <div class="modal glass">
+      <div class="modal-head">
+        <h3 id="modalTitle">Modal</h3>
+        <button class="btn-ghost" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- SOUND (Web Audio API) ----------
+    let audioCtx = null;
+    function beep(freq = 520, duration = 0.08, type = 'sine') {
+      if (!state.soundOn) return;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.value = 0.08;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    // ---------- MODES & QUESTIONS ----------
+    const MODES = [
+      { id: 'br', name: 'BR-RANKED', sub: 'GK & India Arena', icon: '❄️', tag: 'POPULAR', rewardMult: 1.2 },
+      { id: 'cs', name: 'CS-RANKED', sub: 'Science & Tech', icon: '⚡', tag: 'FAST', rewardMult: 1.3 },
+      { id: 'lw', name: 'LONE WOLF', sub: 'Sports & Cricket', icon: '🐺', tag: '1v1', rewardMult: 1.1 },
+      { id: 'gw', name: 'GUILD WARS', sub: 'History & Culture', icon: '🛡️', tag: 'SQUAD', rewardMult: 1.25 },
+      { id: 'bh', name: 'BIG-HEAD', sub: 'Movies & Pop', icon: '🎬', tag: 'FUN', rewardMult: 1.0 },
+      { id: 'tr', name: 'TRAINING', sub: 'Mixed Practice', icon: '🎯', tag: 'FREE', rewardMult: 0.8 }
+    ];
+
+    const QUESTIONS = {
+      br: [
+        { q: 'भारत की राजधानी क्या है?', o: ['मुंबई', 'नई दिल्ली', 'कोलकाता', 'चेन्नई'], a: 1 },
+        { q: 'भारत का राष्ट्रीय पशु कौन सा है?', o: ['शेर', 'हाथी', 'बाघ', 'मोर'], a: 2 },
+        { q: 'विश्व का सबसे बड़ा महासागर कौन सा है?', o: ['हिंद महासागर', 'अटलांटिक', 'आर्कटिक', 'प्रशांत महासागर'], a: 3 },
+        { q: 'UPI का पूरा नाम क्या है?', o: ['Unified Payments Interface', 'Universal Pay India', 'United Payment Index', 'Unique Pay ID'], a: 0 },
+        { q: 'भारत में कितने राज्य हैं?', o: ['27', '28', '29', '30'], a: 1 }
+      ],
+      cs: [
+        { q: 'लाल ग्रह (Red Planet) किसे कहा जाता है?', o: ['शुक्र', 'मंगल', 'बृहस्पति', 'शनि'], a: 1 },
+        { q: 'पानी का रासायनिक सूत्र क्या है?', o: ['CO2', 'O2', 'H2O', 'NaCl'], a: 2 },
+        { q: 'HTML का पूरा नाम क्या है?', o: ['HyperText Markup Language', 'HighText Machine Language', 'Home Tool Markup Language', 'Hyperlink Text Mode'], a: 0 },
+        { q: 'सूरज की रोशनी धरती तक पहुँचने में लगभग कितना समय लेती है?', o: ['2 मिनट', '8 मिनट', '20 मिनट', '1 घंटा'], a: 1 },
+        { q: 'कंप्यूटर का "मस्तिष्क" किसे कहते हैं?', o: ['RAM', 'CPU', 'Monitor', 'Mouse'], a: 1 }
+      ],
+      lw: [
+        { q: 'क्रिकेट की एक टीम में कितने खिलाड़ी खेलते हैं?', o: ['9', '10', '11', '12'], a: 2 },
+        { q: 'भारत ने पहला क्रिकेट विश्व कप कब जीता था?', o: ['1979', '1983', '2003', '2011'], a: 1 },
+        { q: 'नीरज चोपड़ा किस खेल से जुड़े हैं?', o: ['कुश्ती', 'भाला फेंक', 'मुक्केबाज़ी', 'बैडमिंटन'], a: 1 },
+        { q: 'ओलंपिक में कितने छल्ले (Rings) होते हैं?', o: ['4', '5', '6', '7'], a: 1 },
+        { q: 'फुटबॉल विश्व कप कितने साल बाद होता है?', o: ['2 साल', '3 साल', '4 साल', '5 साल'], a: 2 }
+      ],
+      gw: [
+        { q: 'ताजमहल किस शहर में स्थित है?', o: ['जयपुर', 'आगरा', 'दिल्ली', 'लखनऊ'], a: 1 },
+        { q: 'भारत को आज़ादी किस वर्ष मिली?', o: ['1945', '1947', '1950', '1952'], a: 1 },
+        { q: 'भारत के पहले राष्ट्रपति कौन थे?', o: ['डॉ. राजेंद्र प्रसाद', 'महात्मा गांधी', 'जवाहरलाल नेहरू', 'सरदार पटेल'], a: 0 },
+        { q: 'अशोक चक्र में कितनी तीलियाँ होती हैं?', o: ['20', '22', '24', '26'], a: 2 },
+        { q: 'स्वर्ण मंदिर किस शहर में है?', o: ['अमृतसर', 'चंडीगढ़', 'लुधियाना', 'शिमला'], a: 0 }
+      ],
+      bh: [
+        { q: 'RRR फिल्म के निर्देशक कौन हैं?', o: ['रोहित शेट्टी', 'एस.एस. राजामौली', 'करण जौहर', 'राजकुमार हिरानी'], a: 1 },
+        { q: 'ऑस्कर जीतने वाला गाना "नाटू नाटू" किस भाषा से है?', o: ['हिंदी', 'तमिल', 'तेलुगु', 'कन्नड़'], a: 2 },
+        { q: '3 Idiots में "रैंचो" का किरदार किसने निभाया?', o: ['शाहरुख खान', 'आमिर खान', 'सलमान खान', 'रणबीर कपूर'], a: 1 },
+        { q: 'शोले फिल्म का मशहूर विलेन कौन था?', o: ['मोगैंबो', 'गब्बर सिंह', 'शकाल', 'कांचा'], a: 1 },
+        { q: 'बाहुबली को किसने मारा?', o: ['भल्लालदेव', 'कटप्पा', 'कालकेय', 'बिज्जलदेव'], a: 1 }
+      ]
+    };
+    QUESTIONS.tr = [...QUESTIONS.br.slice(0, 2), ...QUESTIONS.cs.slice(0, 2), QUESTIONS.lw[0]];
+
+    // ---------- STATE & STORAGE ----------
+    const DEFAULT_STATE = {
+      name: 'ROLEX_PLAYER',
+      title: 'Winter Survivor',
+      avatar: '❄️',
+      gold: 500,
+      diamonds: 25,
+      xp: 0,
+      matches: 0,
+      booyahs: 0,
+      selectedMode: 'br',
+      soundOn: true,
+      inv: { fifty: 2, freeze: 2, skip: 1 },
+      unlockedTitles: ['Winter Survivor'],
+      lastSpin: ''
+    };
+
+    let state = loadState();
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('quiz_fire_india_v1'));
+        return saved ? { ...DEFAULT_STATE, ...saved, inv: { ...DEFAULT_STATE.inv, ...(saved.inv || {}) } } : structuredClone(DEFAULT_STATE);
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+    function saveState() {
+      localStorage.setItem('quiz_fire_india_v1', JSON.stringify(state));
+      renderHUD();
+    }
+
+    function getRank(xp) {
+      if (xp >= 600) return '🏆 HEROIC';
+      if (xp >= 350) return '💎 DIAMOND I';
+      if (xp >= 200) return '🥇 GOLD II';
+      if (xp >= 100) return '🥈 SILVER I';
+      return '🥉 BRONZE I';
+    }
+
+    function renderHUD() {
+      const level = Math.floor(state.xp / 100) + 1;
+      document.getElementById('uiLevel').textContent = `LVL ${level}`;
+      document.getElementById('uiName').textContent = state.name;
+      document.getElementById('uiTitle').textContent = state.title;
+      document.getElementById('uiGold').textContent = state.gold;
+      document.getElementById('uiDiamonds').textContent = state.diamonds;
+      document.getElementById('uiRank').textContent = `${getRank(state.xp)} • ${state.xp} XP`;
+      document.getElementById('heroChar').textContent = state.avatar;
+      document.getElementById('soundToggle').textContent = state.soundOn ? '🔊' : '🔇';
+      const mode = MODES.find(m => m.id === state.selectedMode) || MODES[0];
+      document.getElementById('uiSelectedMode').textContent = `${mode.name} • ${mode.sub}`;
+    }
+
+    // ---------- NAVIGATION ----------
+    function showScreen(screen) {
+      ['lobby', 'modes', 'quiz', 'result'].forEach(s => {
+        document.getElementById(`screen-${s}`).classList.toggle('hidden', s !== screen);
+      });
+      document.getElementById('lobby-bottom-nav').classList.toggle('hidden', screen !== 'lobby');
+      if (screen === 'modes') renderModes();
+      beep(620, 0.05);
+    }
+
+    function renderModes() {
+      const grid = document.getElementById('modesGrid');
+      grid.innerHTML = MODES.map(m => `
+        <div class="mode-card ${state.selectedMode === m.id ? 'selected' : ''}" onclick="selectMode('${m.id}')">
+          <span class="mode-tag">${m.tag}</span>
+          <div class="mode-icon">${m.icon}</div>
+          <h3>${m.name}</h3>
+          <p>${m.sub}</p>
+        </div>
+      `).join('');
+    }
+
+    function selectMode(id) {
+      state.selectedMode = id;
+      saveState();
+      showScreen('lobby');
+    }
+
+    // ---------- QUIZ ENGINE ----------
+    let quiz = {
+      list: [],
+      index: 0,
+      hp: 100,
+      correct: 0,
+      timer: 15,
+      interval: null,
+      locked: false,
+      mode: MODES[0]
+    };
+
+    function startQuiz() {
+      const mode = MODES.find(m => m.id === state.selectedMode) || MODES[0];
+      const pool = [...(QUESTIONS[mode.id] || QUESTIONS.br)].sort(() => Math.random() - 0.5);
+      quiz = { list: pool, index: 0, hp: 100, correct: 0, timer: 15, interval: null, locked: false, mode };
+      document.getElementById('quizModeLabel').textContent = mode.name;
+      showScreen('quiz');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      clearInterval(quiz.interval);
+      if (quiz.index >= quiz.list.length || quiz.hp <= 0) return finishQuiz();
+
+      const item = quiz.list[quiz.index];
+      quiz.locked = false;
+      quiz.timer = 15;
+      updateHP();
+      updateLifelines();
+
+      document.getElementById('quizProgress').textContent = `Q ${quiz.index + 1} / ${quiz.list.length}`;
+      document.getElementById('qText').textContent = item.q;
+      document.getElementById('timerBox').textContent = `${quiz.timer}s`;
+      document.getElementById('timerBox').classList.remove('low');
+
+      const keys = ['A', 'B', 'C', 'D'];
+      document.getElementById('optionsGrid').innerHTML = item.o.map((text, idx) => `
+        <button class="opt-btn" id="opt-${idx}" onclick="answer(${idx})">
+          <span class="opt-key">${keys[idx]}</span>
+          <span>${text}</span>
+        </button>
+      `).join('');
+
+      quiz.interval = setInterval(() => {
+        quiz.timer--;
+        const box = document.getElementById('timerBox');
+        box.textContent = `${quiz.timer}s`;
+        if (quiz.timer <= 5) {
+          box.classList.add('low');
+          beep(440, 0.04);
+        }
+        if (quiz.timer <= 0) {
+          clearInterval(quiz.interval);
+          answer(-1);
+        }
+      }, 1000);
+    }
+
+    function updateHP() {
+      document.getElementById('hpText').textContent = `${quiz.hp}/100`;
+      document.getElementById('hpFill').style.width = `${quiz.hp}%`;
+    }
+
+    function updateLifelines() {
+      document.getElementById('inv5050').textContent = state.inv.fifty;
+      document.getElementById('invFreeze').textContent = state.inv.freeze;
+      document.getElementById('invSkip').textContent = state.inv.skip;
+      document.getElementById('ll5050').disabled = state.inv.fifty <= 0;
+      document.getElementById('llFreeze').disabled = state.inv.freeze <= 0;
+      document.getElementById('llSkip').disabled = state.inv.skip <= 0;
+    }
+
+    function answer(choice) {
+      if (quiz.locked) return;
+      quiz.locked = true;
+      clearInterval(quiz.interval);
+
+      const item = quiz.list[quiz.index];
+      const buttons = document.querySelectorAll('.opt-btn');
+      buttons.forEach(b => b.disabled = true);
+
+      if (choice === item.a) {
+        quiz.correct++;
+        document.getElementById(`opt-${choice}`).classList.add('correct');
+        beep(880, 0.12, 'triangle');
+      } else {
+        quiz.hp = Math.max(0, quiz.hp - 34);
+        updateHP();
+        if (choice >= 0) document.getElementById(`opt-${choice}`).classList.add('wrong');
+        document.getElementById(`opt-${item.a}`).classList.add('correct');
+        beep(210, 0.18, 'sawtooth');
+      }
+
+      setTimeout(() => {
+        quiz.index++;
+        renderQuestion();
+      }, 900);
+    }
+
+    function use5050() {
+      if (quiz.locked || state.inv.fifty <= 0) return;
+      state.inv.fifty--;
+      saveState();
+      updateLifelines();
+      const item = quiz.list[quiz.index];
+      const wrongIdx = [0, 1, 2, 3].filter(i => i !== item.a).sort(() => Math.random() - 0.5).slice(0, 2);
+      wrongIdx.forEach(i => {
+        const b = document.getElementById(`opt-${i}`);
+        if (b) { b.disabled = true; b.style.opacity = '0.25'; }
+      });
+      beep(700, 0.08);
+    }
+
+    function useFreeze() {
+      if (quiz.locked || state.inv.freeze <= 0) return;
+      state.inv.freeze--;
+      saveState();
+      updateLifelines();
+      quiz.timer += 10;
+      document.getElementById('timerBox').textContent = `${quiz.timer}s`;
+      document.getElementById('timerBox').classList.remove('low');
+      beep(920, 0.1);
+    }
+
+    function useSkip() {
+      if (quiz.locked || state.inv.skip <= 0) return;
+      state.inv.skip--;
+      saveState();
+      clearInterval(quiz.interval);
+      quiz.index++;
+      renderQuestion();
+      beep(580, 0.08);
+    }
+
+    function quitQuiz() {
+      clearInterval(quiz.interval);
+      showScreen('lobby');
+    }
+
+    function finishQuiz() {
+      clearInterval(quiz.interval);
+      const isBooyah = quiz.hp > 0 && quiz.correct >= Math.ceil(quiz.list.length * 0.6);
+      const goldEarned = Math.round(quiz.correct * 40 * quiz.mode.rewardMult + (isBooyah ? 60 : 0));
+      const xpEarned = Math.round(quiz.correct * 20 * quiz.mode.rewardMult + (isBooyah ? 30 : 0));
+
+      state.gold += goldEarned;
+      state.xp += xpEarned;
+      state.matches += 1;
+      if (isBooyah) {
+        state.booyahs += 1;
+        state.diamonds += 2;
+      }
+      saveState();
+
+      document.getElementById('resultTitle').textContent = isBooyah ? 'BOOYAH!' : 'BETTER LUCK!';
+      document.getElementById('resultSub').textContent = isBooyah
+        ? `${quiz.mode.name} mein shandaar jeet! +2 💎 bonus!`
+        : 'Agli baar aur tez jawab dena!';
+      document.getElementById('resCorrect').textContent = `${quiz.correct}/${quiz.list.length}`;
+      document.getElementById('resGold').textContent = `+${goldEarned}`;
+      document.getElementById('resXP').textContent = `+${xpEarned}`;
+      showScreen('result');
+    }
+
+    // ---------- MODALS ----------
+    function openModal(type) {
+      const title = document.getElementById('modalTitle');
+      const body = document.getElementById('modalBody');
+
+      if (type === 'store') {
+        title.textContent = '🛒 Winterlands Store';
+        body.innerHTML = `
+          <div class="modal-item"><span>50:50 Lifeline (x1)</span><button class="btn-ice" onclick="buyItem('fifty', 120)">120 🪙</button></div>
+          <div class="modal-item"><span>+10s Freeze (x1)</span><button class="btn-ice" onclick="buyItem('freeze', 150)">150 🪙</button></div>
+          <div class="modal-item"><span>Skip Question (x1)</span><button class="btn-ice" onclick="buyItem('skip', 180)">180 🪙</button></div>
+          <div class="modal-item"><span>Title: "Booyah King"</span><button class="btn-primary" style="padding:8px 12px;" onclick="buyTitle('Booyah King', 10)">10 💎</button></div>
+        `;
+      } else if (type === 'luck') {
+        const today = new Date().toDateString();
+        const canSpin = state.lastSpin !== today;
+        title.textContent = '🎡 Luck Royale (Daily Spin)';
+        body.innerHTML = `
+          <div style="text-align:center;padding:16px;">
+            <div style="font-size:64px;margin-bottom:10px;">🎰</div>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Roz ek free spin mein Gold ya Diamonds jeeto!</p>
+            <button class="btn-primary" style="padding:12px 24px;" ${canSpin ? '' : 'disabled'} onclick="spinRoyale()">
+              ${canSpin ? 'FREE SPIN NOW' : 'Aaj ka spin ho chuka hai'}
+            </button>
+            <p id="spinResult" style="margin-top:12px;color:var(--gold);font-weight:700;"></p>
+          </div>
+        `;
+      } else if (type === 'missions') {
+        title.textContent = '📋 Daily Missions';
+        body.innerHTML = `
+          <div class="modal-item"><span>Complete 1 Match (${Math.min(state.matches,1)}/1)</span><span style="color:var(--gold)">+60 🪙</span></div>
+          <div class="modal-item"><span>Win 1 Booyah (${Math.min(state.booyahs,1)}/1)</span><span style="color:var(--diamond)">+2 💎</span></div>
+          <div class="modal-item"><span>Reach 100 XP (${Math.min(state.xp,100)}/100)</span><span style="color:var(--ice-blue)">Silver I</span></div>
+        `;
+      } else if (type === 'leaderboard') {
+        title.textContent = '🏆 Leaderboard';
+        body.innerHTML = `
+          <div class="modal-item"><span>#1 zQ-Lucky</span><span style="color:var(--gold)">1420 XP</span></div>
+          <div class="modal-item"><span>#2 Pusp_Pro</span><span style="color:var(--ice-blue)">1180 XP</span></div>
+          <div class="modal-item" style="border-color:var(--gold);"><span>#3 ${state.name} (You)</span><span style="color:var(--gold)">${state.xp} XP</span></div>
+        `;
+      } else if (type === 'vault') {
+        title.textContent = '🎒 Vault & Titles';
+        body.innerHTML = `
+          <div class="modal-item"><span>50:50 Lifelines</span><strong>x${state.inv.fifty}</strong></div>
+          <div class="modal-item"><span>+10s Freeze</span><strong>x${state.inv.freeze}</strong></div>
+          <div class="modal-item"><span>Skip Cards</span><strong>x${state.inv.skip}</strong></div>
+          <hr style="border-color:rgba(255,255,255,0.1);margin:10px 0;">
+          ${state.unlockedTitles.map(t => `
+            <div class="modal-item">
+              <span>${t}</span>
+              <button class="btn-ghost" onclick="state.title='${t}';saveState();closeModal();">Equip</button>
+            </div>
+          `).join('')}
+        `;
+      } else if (type === 'stats') {
+        title.textContent = '📊 Career Stats';
+        const winRate = state.matches ? Math.round((state.booyahs / state.matches) * 100) : 0;
+        body.innerHTML = `
+          <div class="modal-item"><span>Matches Played</span><strong>${state.matches}</strong></div>
+          <div class="modal-item"><span>Total Booyahs</span><strong>${state.booyahs}</strong></div>
+          <div class="modal-item"><span>Win Rate</span><strong>${winRate}%</strong></div>
+          <div class="modal-item"><span>Total XP</span><strong>${state.xp}</strong></div>
+        `;
+      }
+
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+      beep(540, 0.05);
+    }
+
+    function buyItem(key, cost) {
+      if (state.gold < cost) return alert('Gold kam hai bhai!');
+      state.gold -= cost;
+      state.inv[key]++;
+      saveState();
+      beep(780, 0.1);
+      alert('Item khareed liya!');
+    }
+
+    function buyTitle(titleName, cost) {
+      if (state.unlockedTitles.includes(titleName)) return alert('Ye title pehle se hai!');
+      if (state.diamonds < cost) return alert('Diamonds kam hain!');
+      state.diamonds -= cost;
+      state.unlockedTitles.push(titleName);
+      state.title = titleName;
+      saveState();
+      closeModal();
+      beep(860, 0.12);
+    }
+
+    function spinRoyale() {
+      const today = new Date().toDateString();
+      if (state.lastSpin === today) return;
+      state.lastSpin = today;
+      const prizes = [
+        { text: '+150 Gold 🪙', fn: () => state.gold += 150 },
+        { text: '+300 Gold 🪙', fn: () => state.gold += 300 },
+        { text: '+5 Diamonds 💎', fn: () => state.diamonds += 5 },
+        { text: '+1 Freeze Lifeline ❄️', fn: () => state.inv.freeze += 1 }
+      ];
+      const win = prizes[Math.floor(Math.random() * prizes.length)];
+      win.fn();
+      saveState();
+      document.getElementById('spinResult').textContent = `Aapne jeeta: ${win.text}`;
+      beep(900, 0.15, 'triangle');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.add('hidden');
+    }
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === 'modalBackdrop') closeModal();
+    }
+
+    document.getElementById('soundToggle').onclick = () => {
+      state.soundOn = !state.soundOn;
+      saveState();
+    };
+
+    // ---------- SNOWFALL ANIMATION ----------
+    const canvas = document.getElementById('snow');
+    const ctx = canvas.getContext('2d');
+    let flakes = [];
+    function resizeSnow() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      flakes = Array.from({ length: 45 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.5 + 1,
+        d: Math.random() * 1.1 + 0.4
+      }));
+    }
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.65)';
+      ctx.beginPath();
+      for (const f of flakes) {
+        ctx.moveTo(f.x, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        f.y += f.d;
+        f.x += Math.sin(f.y * 0.01) * 0.4;
+        if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
+      }
+      ctx.fill();
+      requestAnimationFrame(drawSnow);
+    }
+    window.addEventListener('resize', resizeSnow);
+    resizeSnow();
+    drawSnow();
+    renderHUD();
+  </script>
+</body>
+</html>
